@@ -3,7 +3,7 @@ x-stoplight:
   id: 91a4ao3uk9mo2
 info:
   title: Import export Overview
-  version: 1.7.1
+  version: 1.7.2
   description: |
     # Overview import export api documentation
 
@@ -11,6 +11,8 @@ info:
     - If the flow is correct, returns positive response code
     - If the flow is incorrect, returns negative response code 
     - If the flow breaks for some reason (DB connection, malformed input, etc..), returns negative response
+    - Error responses have the body `{"message": "..."}`: 403 when the client is not enabled on the supplier, the fuel station or the product, or the requested resource does not exist; 422 when a parameter is missing or not valid, with the reason in the message; 500 for internal errors
+    - A request without results returns 200 with an empty list
 
     # Enums
 
@@ -119,8 +121,6 @@ paths:
           description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
         '422':
           description: Unprocessable Entity (WebDAV)
         '500':
@@ -132,7 +132,7 @@ paths:
       operationId: get-fuelstations-by-supplier-id
       parameters:
         - schema:
-            type: string
+            type: integer
           in: query
           name: supplier_id
           required: true
@@ -175,8 +175,6 @@ paths:
           description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
         '422':
           description: Unprocessable Entity (WebDAV)
         '429':
@@ -364,14 +362,10 @@ paths:
                           supply_id: 0
                           quantity: 0
                           supply_amount: 0
-        '201':
-          description: Created
         '401':
           description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
         '422':
           description: Unprocessable Entity (WebDAV)
         '429':
@@ -418,6 +412,14 @@ paths:
                   $ref: '#/components/schemas/level'
                   x-stoplight:
                     id: 8uf4oh10oaadr
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '422':
+          description: Unprocessable Entity (WebDAV)
+        '500':
+          description: Internal Server Error
       operationId: get-export-levels
       description: Get levels
       parameters:
@@ -465,7 +467,7 @@ paths:
         required: true
         description: 'Closure type (allowed values: day, pc, turn). Recommended "day" to avoid problems with missing closures'
       - schema:
-          type: string
+          type: integer
         name: turn
         in: path
         required: true
@@ -480,93 +482,91 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  x-stoplight:
-                    id: muyihh99jv9jo
-                  type: object
-                  properties:
-                    incames:
+                x-stoplight:
+                  id: muyihh99jv9jo
+                type: object
+                properties:
+                  incames:
+                    x-stoplight:
+                      id: ua4os73biysah
+                    description: 'Incames with grouping amount by payment type '
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/incame'
                       x-stoplight:
-                        id: ua4os73biysah
-                      description: 'Incames with grouping amount by payment type '
-                      type: array
-                      items:
-                        $ref: '#/components/schemas/incame'
-                        x-stoplight:
-                          id: 4wtxw6r2tkfzs
-                    sold:
+                        id: 4wtxw6r2tkfzs
+                  sold:
+                    x-stoplight:
+                      id: c4081anmr6ctr
+                    description: Sold with grouped amount by product and indoor/outdoor type
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/sold'
                       x-stoplight:
-                        id: c4081anmr6ctr
-                      description: Sold with grouped amount by product and indoor/outdoor type
-                      type: array
-                      items:
-                        $ref: '#/components/schemas/sold'
-                        x-stoplight:
-                          id: t6h2ywpq0dn0k
-                    totalizers:
+                        id: t6h2ywpq0dn0k
+                  totalizers:
+                    x-stoplight:
+                      id: afssmi75zohlx
+                    description: Totalizers data
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/totalizer'
                       x-stoplight:
-                        id: afssmi75zohlx
-                      description: Totalizers data
-                      type: array
-                      items:
-                        $ref: '#/components/schemas/totalizer'
-                        x-stoplight:
-                          id: ljugq7enrs9lw
-                    selfCash:
+                        id: ljugq7enrs9lw
+                  selfCash:
+                    x-stoplight:
+                      id: n7hf65arfjwtw
+                    description: Self cash data
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/selfCash'
                       x-stoplight:
-                        id: n7hf65arfjwtw
-                      description: Self cash data
-                      type: array
-                      items:
-                        $ref: '#/components/schemas/selfCash'
-                        x-stoplight:
-                          id: podr9c8ehokia
-                    squaring:
-                      $ref: '#/components/schemas/squaring'
+                        id: podr9c8ehokia
+                  squaring:
+                    $ref: '#/components/schemas/squaring'
+                    x-stoplight:
+                      id: apxkjcju6rmff
+                    description: Squaring between sold and incames amounts
+                  deliveries:
+                    type: array
+                    x-stoplight:
+                      id: s3ow948x671w3
+                    description: Deliveries with supplies and payments details
+                    items:
+                      $ref: '#/components/schemas/delivery'
                       x-stoplight:
-                        id: apxkjcju6rmff
-                      description: Squaring between sold and incames amounts
-                    deliveries:
-                      type: array
+                        id: j6nwvgm7z1rxn
+                  cashPayments:
+                    type: array
+                    x-stoplight:
+                      id: kpdrisjgeoyvd
+                    description: Cash payments details
+                    items:
+                      $ref: '#/components/schemas/cashPayment'
                       x-stoplight:
-                        id: s3ow948x671w3
-                      description: Deliveries with supplies and payments details
-                      items:
-                        $ref: '#/components/schemas/delivery'
-                        x-stoplight:
-                          id: j6nwvgm7z1rxn
-                    cashPayments:
-                      type: array
+                        id: zddppz6urqvee
+                  incames_nonoil:
+                    x-stoplight:
+                      id: 2fe6p2xsuco4s
+                    type: array
+                    description: Incames with grouping amount by payment type for non oil
+                    items:
+                      $ref: '#/components/schemas/incame_nonoil'
                       x-stoplight:
-                        id: kpdrisjgeoyvd
-                      description: Cash payments details
-                      items:
-                        $ref: '#/components/schemas/cashPayment'
-                        x-stoplight:
-                          id: zddppz6urqvee
-                    incames_nonoil:
+                        id: g7y056r0h5mpr
+                  incames_pumps_disconnected:
+                    type: array
+                    x-stoplight:
+                      id: ux9wim7kwh3oi
+                    description: Incames with grouping amount by payment type for disconnected pumps
+                    items:
+                      $ref: '#/components/schemas/incames_pumps_disconnected'
                       x-stoplight:
-                        id: 2fe6p2xsuco4s
-                      type: array
-                      description: Incames with grouping amount by payment type for non oil
-                      items:
-                        $ref: '#/components/schemas/incame_nonoil'
-                        x-stoplight:
-                          id: g7y056r0h5mpr
-                    incames_pumps_disconnected:
-                      type: array
-                      x-stoplight:
-                        id: ux9wim7kwh3oi
-                      description: Incames with grouping amount by payment type for disconnected pumps
-                      items:
-                        $ref: '#/components/schemas/incames_pumps_disconnected'
-                        x-stoplight:
-                          id: 91dlgylj97g4s
-        '400':
-          description: Bad Request
+                        id: 91dlgylj97g4s
         '401':
           description: Unauthorized
+        '403':
+          description: Forbidden
         '404':
           description: Not Found
         '422':
@@ -616,8 +616,6 @@ paths:
           description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
         '422':
           description: Unprocessable Entity (WebDAV)
         '500':
@@ -626,19 +624,22 @@ paths:
       description: Get all closure turns
       parameters:
         - schema:
-            type: string
+            type: integer
           in: query
           name: fuelstation_id
+          required: true
           description: fuelstation identifier
         - schema:
             type: string
           in: query
           name: closure_date
+          required: true
           description: format "2023-01-02"
         - schema:
             type: string
           in: query
           name: closure_type
+          required: true
           description: 'type "day", "turn" or "pc"'
       tags:
         - closures
@@ -655,7 +656,20 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/supplies'
+                type: object
+                properties:
+                  supplies_payments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/supplies'
+                  total_items:
+                    type: integer
+                  page:
+                    type: integer
+                  page_size:
+                    type: integer
+                  total_pages:
+                    type: integer
         '401':
           description: Unauthorized
         '403':
@@ -670,43 +684,48 @@ paths:
         in input if store_id is valorized then fuelstation_code can be null, other hand if fuelstation_code is valorized then store_id can be null
       parameters:
         - schema:
+            type: integer
+          in: query
+          name: store_id
+          description: supplier identifier, alternative to fuelstation_code
+        - schema:
             type: string
           in: query
           name: fuelstation_code
-          description: IS code assigned to the fuel station
+          description: IS code assigned to the fuel station, alternative to store_id
         - schema:
             type: string
           in: query
           name: start_datetime
           required: true
-          description: 'start date time of supplies. format ("yyyy-MM-ddThh:mm:ssZ")'
+          description: 'start date time of supplies. format ("yyyy-MM-ddThh:mm:ssZ"), read as Italian local time (the offset is ignored)'
         - schema:
             type: string
           in: query
           name: end_datetime
           required: true
-          description: 'end date time of supplies. format ("yyyy-MM-ddThh:mm:ssZ")'
+          description: 'end date time of supplies. format ("yyyy-MM-ddThh:mm:ssZ"), read as Italian local time (the offset is ignored)'
         - schema:
-            type: string
+            type: boolean
           in: query
           name: is_period_date
           required: true
           description: 'refers to the date time period: - true for the emission date; - false for the insertion date '
         - schema:
-            type: string
+            type: integer
           in: query
           name: page
-          description: the page number
+          description: the page number, from 1 (default 1)
         - schema:
-            type: string
+            type: integer
           in: query
           name: page_size
-          description: the amount of element in page
+          description: the amount of element in page, from 1 to 100 (default 10)
     parameters: []
   '/export/suppliers/{supplier_id}/prices':
     parameters:
       - schema:
-          type: string
+          type: integer
         name: supplier_id
         in: path
         required: true
@@ -2979,8 +2998,8 @@ paths:
           description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
+        '422':
+          description: Unprocessable Entity (WebDAV)
         '500':
           description: Internal Server Error
       operationId: get-export-suppliers-supplier_id-prices
@@ -2992,16 +3011,16 @@ paths:
             type: string
           in: query
           name: from_date
-          description: only prices activated after that date are considered
+          description: 'only prices activated after that date are considered, format "2026-01-31"'
         - schema:
-            type: string
+            type: integer
           in: query
           name: fuelstation_id
           description: optionally filtered by a specific fuelstation
   '/prices/{price_id}':
     parameters:
       - schema:
-          type: string
+          type: integer
         name: price_id
         in: path
         required: true
@@ -3066,12 +3085,12 @@ paths:
                     unit_price: 0
                     status: 0
                     start_datetime: string
-        '400':
-          description: Bad Request
+        '401':
+          description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
+        '422':
+          description: Unprocessable Entity (WebDAV)
         '500':
           description: Internal Server Error
       operationId: get-export-prices-price_id
@@ -3208,12 +3227,12 @@ paths:
                           value: 0
                           enabled: true
                           unit_price: 1.819
-        '400':
-          description: Bad Request
+        '401':
+          description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
+        '422':
+          description: Unprocessable Entity (WebDAV)
         '500':
           description: Internal Server Error
       operationId: get-export-prices-discounts
@@ -3225,6 +3244,7 @@ paths:
             type: string
           in: query
           name: fuelstation_code
+          required: true
           description: IS code assigned to the fuel station
       tags:
         - prices
@@ -3234,6 +3254,22 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    description: Discounts saved successfully
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '422':
+          description: Unprocessable Entity (WebDAV)
+        '500':
+          description: Internal Server Error
       description: Save price discounts for product type.
       requestBody:
         content:
@@ -3271,13 +3307,14 @@ paths:
                   type: array
                   items:
                     type: object
+                    description: At least one of difference and discounts is required
                     properties:
                       product_id:
                         type: integer
                         description: The product identifier from enum table on the top documentation
                       difference:
-                        type: integer
-                        description: the amount entered in the Difference field is added to the base price of the Product
+                        type: number
+                        description: 'the amount entered in the Difference field is added to the base price of the Product; if omitted, the current value is not changed'
                       discounts:
                         type: array
                         items:
@@ -3294,7 +3331,6 @@ paths:
                               description: The field indicates whether the discount is enabled or not
                     required:
                       - product_id
-                      - discounts
               required:
                 - fuelstation_code
                 - product_discounts
@@ -3341,16 +3377,14 @@ paths:
                   id:
                     type: integer
                     description: Price identifier for entry saved\updated
-        '400':
-          description: Bad Request
+        '401':
+          description: Unauthorized
         '403':
           description: Forbidden
-        '404':
-          description: Not Found
         '409':
           description: Conflict
           content:
-            app:
+            application/json:
               schema:
                 type: object
                 properties:
@@ -3359,6 +3393,11 @@ paths:
                     x-stoplight:
                       id: 3fihoykvx87qo
                     description: 'Price identifier, if > 0 represent the conflict price entry'
+                  message:
+                    type: string
+                    description: Reason of the conflict
+        '422':
+          description: Unprocessable Entity (WebDAV)
         '500':
           description: Internal Server Error
       operationId: put-export-prices
@@ -3391,7 +3430,15 @@ paths:
                   description: 'format start time: ISO-8601'
                 unit_price:
                   type: number
-                  description: Unit price related to the price. Decimal value with max 3 decimal digits
+                  description: 'Unit price related to the price. Decimal value with max 3 decimal digits, greater than 0 and at most 9.999'
+                force:
+                  type: boolean
+                  description: 'if true, the check on the 30% difference with the applied price is skipped'
+              required:
+                - fuelstation_code
+                - product_id
+                - start_datetime
+                - unit_price
             examples:
               Example 1:
                 value:
@@ -3863,13 +3910,13 @@ components:
         volume:
           type: number
         amount:
-          type: integer
+          type: number
         operative_mode:
           type: string
         ele_totalizer:
-          type: integer
+          type: number
         mec_totalizer:
-          type: integer
+          type: number
         transaction_id:
           type: integer
         local_card:
@@ -3888,10 +3935,36 @@ components:
           type: string
         mode:
           type: string
+        num_opt:
+          type: integer
         payments:
           type: array
           items:
-            $ref: '#/components/schemas/payment'
+            $ref: '#/components/schemas/supply_payment'
+    supply_payment:
+      type: object
+      properties:
+        datetime:
+          type: string
+          description: Payment date time
+        num_receipt:
+          type: integer
+          description: Receipt number
+        amount:
+          type: number
+          description: Payment amount
+        payment_mode:
+          type: string
+          description: Payment mode type
+        card:
+          type: string
+          description: Payment card name
+        stan:
+          type: string
+          description: System Trace Audit Number
+        auth:
+          type: string
+          description: Unique numeric code generated by the payment card issuer during the authorization process
   securitySchemes:
     develop:
       type: oauth2
